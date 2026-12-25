@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  native:
+    name: Native WPF (C#)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run native tests
+        shell: powershell
+        run: ./scripts/run-native-tests.ps1
+
+      - name: Build FindX.exe
+        shell: powershell
+        run: ./scripts/build-native.ps1
+
+      - name: Smoke check executable
+        shell: powershell
+        run: |
+          $item = Get-Item ./FindX.exe
+          if ($item.Length -lt 100KB) { throw "FindX.exe looks too small: $($item.Length) bytes" }
+          $asm = [System.Reflection.Assembly]::LoadFile($item.FullName)
+          $resources = $asm.GetManifestResourceNames()
+          if ($resources -notcontains 'icon.png') { throw "Embedded brand icon missing" }
+          if ($resources -notcontains 'logo-mark.png') { throw "Embedded brand mark missing" }
+          Write-Host "FindX.exe OK ($($item.Length) bytes); resources: $($resources -join ', ')"
+
+      - name: Upload native app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FindX-native
+          path: FindX.exe
+          if-no-files-found: error

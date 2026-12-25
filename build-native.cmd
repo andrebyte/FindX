@@ -1,0 +1,8 @@
+@echo off
+setlocal
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\build-native.ps1" %*
+if errorlevel 1 (
+  echo.
+  echo Native build failed.
+  exit /b 1
+)

@@ -1,0 +1,19 @@
+# Build / test outputs
+/FindX.exe
+*.pdb
+/tests/native/bin/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Logs / local environment
+*.log
+.env
+.env.*
+.vscode/
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
